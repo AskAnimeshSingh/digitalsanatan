@@ -1,7 +1,7 @@
 <x-layout :title="$tabs[$tab]" :noindex="true">
     <div class="container-x section grid grid-cols-1 gap-6 lg:grid-cols-[16rem_minmax(0,1fr)]">
-        <aside class="card h-fit min-w-0 p-2">
-            <nav class="grid grid-cols-2 gap-1 lg:block" aria-label="My account">
+        <aside class="card hidden h-fit min-w-0 p-2 lg:block">
+            <nav aria-label="My account">
                 @foreach($tabs as $key => $label)<a href="{{ route('account', $key === 'overview' ? null : $key) }}" @class(['block rounded-lg px-3 py-2 text-sm font-semibold', 'bg-primary text-white' => $tab === $key, 'hover:bg-cream' => $tab !== $key])>{{ $label }}</a>@endforeach
                 <a href="{{ route('reels.create') }}" class="block rounded-lg px-3 py-2 text-sm font-semibold hover:bg-cream">Upload Video / Blog</a>
                 <form method="post" action="{{ route('logout') }}" >@csrf<button class="w-full rounded-lg px-3 py-2 text-left text-sm font-semibold text-red-700 hover:bg-cream">Logout</button></form>

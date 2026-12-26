@@ -65,22 +65,30 @@ window.ringBell = () => {
 ghanti?.addEventListener('click', () => window.ringBell().catch(() => {}));
 
 // Browsers may block sound until the visitor touches the page; if so, ring on that first touch.
+// iPhones only report taps on plain page areas as pointer or touch events, not as clicks.
+const TAPS = ['pointerup', 'touchend', 'click', 'keydown'];
 let waiting = false;
 window.announceWithBell = () => window.ringBell().catch(() => {
     if (waiting) return;
     waiting = true;
-    const retry = () => {
-        document.removeEventListener('click', retry, true);
-        document.removeEventListener('keydown', retry, true);
+    const retry = () => window.ringBell().then(() => {
+        TAPS.forEach((type) => document.removeEventListener(type, retry, true));
         waiting = false;
-        window.ringBell().catch(() => {});
-    };
-    document.addEventListener('click', retry, true);
-    document.addEventListener('keydown', retry, true);
+    }).catch(() => {});
+    TAPS.forEach((type) => document.addEventListener(type, retry, true));
 });
 
-const reloaded = performance.getEntriesByType('navigation')[0]?.type === 'reload';
-if (reloaded || !sessionStorage.getItem('smf_rang') || document.querySelector('[data-ring]')) {
+const arrived = performance.getEntriesByType('navigation')[0]?.type === 'reload' || !sessionStorage.getItem('smf_arrived');
+sessionStorage.setItem('smf_arrived', '1');
+const welcome = document.querySelector('[data-welcome]');
+welcome?.addEventListener('click', () => {
+    welcome.hidden = true;
+    window.ringBell().catch(() => {});
+});
+if (arrived && welcome) {
+    // Arriving on the site: ring at once, or ask for the one tap the browser requires.
+    window.ringBell().catch(() => { welcome.hidden = false; });
+} else if (!sessionStorage.getItem('smf_rang') || document.querySelector('[data-ring]')) {
     window.announceWithBell();
 }
 
