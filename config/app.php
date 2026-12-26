@@ -65,7 +65,9 @@ return [
     |
     */
 
-    'timezone' => 'UTC',
+    'timezone' => env('APP_TIMEZONE', 'Asia/Kolkata'),
+
+    'page_cache_ttl' => (int) env('PAGE_CACHE_TTL', 300),
 
     /*
     |--------------------------------------------------------------------------

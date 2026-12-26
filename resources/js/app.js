@@ -1,1 +1,94 @@
-//
+import Alpine from 'alpinejs';
+
+const base = document.querySelector('meta[name="base-url"]')?.content ?? '';
+const csrf = document.querySelector('meta[name="csrf-token"]')?.content ?? '';
+
+/** Per visitor data is fetched after load so the HTML itself can be cached. */
+Alpine.store('me', {
+    user: null,
+    items: [],
+    personal: 0,
+    seen: JSON.parse(localStorage.getItem('smf_read') || '[]'),
+    get unread() {
+        return this.items.filter((i) => !i.read && !this.seen.includes(i.id)).length + this.personal;
+    },
+    isRead(item) {
+        return item.read || this.seen.includes(item.id);
+    },
+    async load() {
+        try {
+            const res = await fetch(`${base}/me/state`, { headers: { Accept: 'application/json' } });
+            if (!res.ok) return;
+            const data = await res.json();
+            Object.assign(this, { user: data.user, items: data.items, personal: data.unreadPersonal });
+        } catch { /* the bell is optional */ }
+    },
+    mark(ids) {
+        if (!ids.length) return;
+        this.seen = [...new Set([...this.seen, ...ids])].slice(-200);
+        localStorage.setItem('smf_read', JSON.stringify(this.seen));
+        if (this.user) {
+            this.personal = 0;
+            fetch(`${base}/me/read`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-CSRF-TOKEN': csrf },
+                body: JSON.stringify({ ids }),
+                keepalive: true,
+            });
+        }
+    },
+});
+
+window.Alpine = Alpine;
+Alpine.start();
+Alpine.store('me').load();
+
+// Temple bell: loaded on first tap, so it costs nothing at page load. Never autoplays.
+const ghanti = document.querySelector('[data-ghanti]');
+let bell;
+window.ringBell = () => {
+    if (!ghanti) return;
+    bell ??= new Audio(ghanti.dataset.src);
+    bell.currentTime = 0;
+    bell.play().catch(() => {});
+    ghanti.querySelector('svg').animate(
+        [0, 22, -18, 14, -10, 6, 0].map((angle) => ({ transform: `rotate(${angle}deg)` })),
+        { duration: 1600, easing: 'ease-in-out' },
+    );
+};
+ghanti?.addEventListener('click', window.ringBell);
+
+// Prevent double submission of bookings and donations.
+document.addEventListener('submit', (e) => {
+    const button = e.target.querySelector('[data-once]');
+    if (button) setTimeout(() => { button.disabled = true; }, 0);
+});
+window.addEventListener('pageshow', () => document.querySelectorAll('[data-once]').forEach((b) => { b.disabled = false; }));
+
+document.querySelectorAll('[data-share]').forEach((button) => button.addEventListener('click', async () => {
+    const data = { title: document.title, url: location.href };
+    if (navigator.share) return navigator.share(data).catch(() => {});
+    await navigator.clipboard.writeText(data.url);
+    button.textContent = 'Link copied';
+}));
+
+// Dates show as dd/mm/yyyy; the form still submits yyyy-mm-dd.
+const dates = document.querySelectorAll('input[type=date]');
+if (dates.length) {
+    Promise.all([import('flatpickr'), import('flatpickr/dist/flatpickr.min.css')]).then(([{ default: flatpickr }]) => {
+        dates.forEach((input) => {
+            const picker = flatpickr(input, {
+                dateFormat: 'Y-m-d', altInput: true, altFormat: 'd/m/Y', allowInput: true, disableMobile: true,
+                minDate: input.min || null, maxDate: input.max || null,
+            });
+            const shown = picker.altInput;
+            shown.placeholder = 'dd/mm/yyyy';
+            shown.inputMode = 'numeric';
+            if (input.id) {
+                shown.id = `${input.id}_shown`;
+                document.querySelector(`label[for="${input.id}"]`)?.setAttribute('for', shown.id);
+            }
+            if (input.getAttribute('form')) shown.setAttribute('form', input.getAttribute('form'));
+        });
+    });
+}

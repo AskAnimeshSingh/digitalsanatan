@@ -1,5 +1,10 @@
 <?php
 
+use App\Models\Announcement;
+use App\Models\MenuItem;
+use App\Models\SeoMetadata;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 
 return [
@@ -131,6 +136,13 @@ return [
     |
     */
 
-    'serializable_classes' => false,
+    'serializable_classes' => [
+        Illuminate\Database\Eloquent\Collection::class,
+        Collection::class,
+        Carbon::class,
+        MenuItem::class,
+        Announcement::class,
+        SeoMetadata::class,
+    ],
 
 ];
