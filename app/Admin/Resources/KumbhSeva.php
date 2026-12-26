@@ -8,7 +8,7 @@ class KumbhSeva extends ServiceResource
 
     public string $singular = 'Kumbh Seva';
 
-    public string $group = 'Ardh Kumbh 2028';
+    public string $group = 'Ardh Kumbh 2027';
 
     public string $icon = 'waves';
 

@@ -88,7 +88,7 @@ class PlatformTest extends TestCase
 
     public function test_public_pages_load(): void
     {
-        foreach (['/', '/temples', '/pujas', '/pujas/rudrabhishek', '/chadhava', '/donate', '/ardh-kumbh-2028', '/sitemap.xml', '/about-us', '/login'] as $url) {
+        foreach (['/', '/temples', '/pujas', '/pujas/rudrabhishek', '/chadhava', '/donate', '/ardh-kumbh-2027', '/sitemap.xml', '/about-us', '/login'] as $url) {
             $this->get($url)->assertOk();
         }
         $this->get('/does-not-exist')->assertNotFound();
@@ -250,8 +250,8 @@ class PlatformTest extends TestCase
     public function test_unverified_kumbh_dates_stay_private_and_registration_works(): void
     {
         M\KumbhDate::create(['title' => 'Secret Snan', 'date' => now()->addYear(), 'is_verified' => false]);
-        $this->get('/ardh-kumbh-2028')->assertOk()->assertDontSee('Secret Snan');
-        $this->post('/ardh-kumbh-2028/register', ['name' => 'A', 'mobile' => '9876543210', 'city' => 'Pune', 'state' => 'MH', 'country' => 'India', 'visitors' => 3])->assertSessionHasNoErrors();
+        $this->get('/ardh-kumbh-2027')->assertOk()->assertDontSee('Secret Snan');
+        $this->post('/ardh-kumbh-2027/register', ['name' => 'A', 'mobile' => '9876543210', 'city' => 'Pune', 'state' => 'MH', 'country' => 'India', 'visitors' => 3])->assertSessionHasNoErrors();
         $this->assertSame(1, M\KumbhRegistration::count());
     }
 
@@ -280,13 +280,13 @@ class PlatformTest extends TestCase
         $settings->set('protocol.charge_enabled', '1');
         $form = ['name' => 'Ram', 'mobile' => '9999999999', 'city' => 'Kashi', 'state' => 'UP', 'country' => 'India', 'visitors' => 3, 'needs_protocol' => 1, 'amount' => 1];
 
-        $this->post('/ardh-kumbh-2028/register', $form)->assertRedirectContains('/checkout');
+        $this->post('/ardh-kumbh-2027/register', $form)->assertRedirectContains('/checkout');
         $this->assertDatabaseHas('payments', ['amount' => 6300, 'category' => 'kumbh', 'status' => 'created']);
 
         $settings->set('protocol.charge_enabled', '0');
-        $this->post('/ardh-kumbh-2028/register', ['mobile' => '8888888888'] + $form)->assertSessionHas('status');
+        $this->post('/ardh-kumbh-2027/register', ['mobile' => '8888888888'] + $form)->assertSessionHas('status');
         $this->assertDatabaseCount('payments', 1);
-        $this->get('/ardh-kumbh-2028/register?type=protocol')->assertOk()->assertDontSee('per person');
+        $this->get('/ardh-kumbh-2027/register?type=protocol')->assertOk()->assertDontSee('per person');
     }
 
     public function test_live_darshan_needs_login_and_opt_in(): void

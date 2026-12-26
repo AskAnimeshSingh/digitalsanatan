@@ -11,7 +11,11 @@ class KumbhRegistration extends BaseModel
 
     use SoftDeletes;
 
-    protected $casts = ['visit_date' => 'date', 'needs_accommodation' => 'boolean', 'needs_travel' => 'boolean', 'needs_protocol' => 'boolean', 'amount' => 'decimal:2'];
+    public const ARRIVAL_MODES = ['train' => 'Train', 'road' => 'Road (car / bus)', 'air' => 'Flight (Dehradun)', 'undecided' => 'Not decided'];
+
+    public const LANGUAGES = ['Hindi', 'English', 'Marathi', 'Gujarati', 'Bengali', 'Tamil', 'Telugu', 'Kannada', 'Nepali'];
+
+    protected $casts = ['visit_date' => 'date', 'needs_accommodation' => 'boolean', 'needs_travel' => 'boolean', 'needs_protocol' => 'boolean', 'needs_wheelchair' => 'boolean', 'amount' => 'decimal:2'];
 
     public function payments()
     {

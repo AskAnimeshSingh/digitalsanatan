@@ -9,6 +9,7 @@ use App\Models\KumbhRegistration;
 use App\Models\Payment;
 use App\Models\Refund;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\URL;
@@ -40,6 +41,12 @@ class PaymentService
     }
 
     public function ensureOrder(Payment $payment): Payment
+    {
+        // Two tabs must not create two orders: money paid on the overwritten one could not be matched.
+        return Cache::lock('payment-order:'.$payment->id, 30)->block(25, fn () => $this->createOrder($payment->refresh()));
+    }
+
+    private function createOrder(Payment $payment): Payment
     {
         if ($payment->razorpay_order_id || $payment->status !== 'created') {
             return $payment;

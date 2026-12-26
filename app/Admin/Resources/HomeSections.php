@@ -10,7 +10,7 @@ use Illuminate\Http\Request;
 
 class HomeSections extends Resource
 {
-    public const TYPES = ['hero' => 'Hero banners', 'notices' => 'Devotional announcements', 'temples' => 'Featured temples', 'pujas' => 'Popular pujas', 'chadhava' => 'Popular Chadhava', 'kumbh' => 'Ardh Kumbh 2028', 'campaigns' => 'Donation campaigns', 'darshan' => 'Daily Darshan', 'events' => 'Upcoming events', 'content' => 'Custom block (Ganga Aarti, Annadan, Gau Seva, projects...)', 'articles' => 'Devotional articles', 'testimonials' => 'Testimonials', 'faqs' => 'FAQs', 'app' => 'App download', 'newsletter' => 'Newsletter'];
+    public const TYPES = ['hero' => 'Hero banners', 'notices' => 'Devotional announcements', 'temples' => 'Featured temples', 'pujas' => 'Popular pujas', 'chadhava' => 'Popular Chadhava', 'kumbh' => 'Ardh Kumbh 2027', 'campaigns' => 'Donation campaigns', 'darshan' => 'Daily Darshan', 'events' => 'Upcoming events', 'reels' => 'Videos', 'content' => 'Custom block (Ganga Aarti, Annadan, Gau Seva, projects...)', 'articles' => 'Devotional articles', 'testimonials' => 'Testimonials', 'faqs' => 'FAQs', 'app' => 'App download', 'newsletter' => 'Newsletter'];
 
     public string $model = Models\HomeSection::class;
 

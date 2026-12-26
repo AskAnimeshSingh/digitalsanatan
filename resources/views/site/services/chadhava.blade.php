@@ -111,7 +111,7 @@
                         </div>
                         <template x-for="(m, i) in members" :key="i">
                             <div class="mt-3 border-t border-gold/30 pt-3">
-                                <div class="flex items-center justify-between"><p class="font-semibold text-maroon" x-text="'Member ' + (i + 2)"></p><button type="button" class="text-sm text-red-700" @click="members.splice(i, 1)">Remove</button></div>
+                                <div class="flex items-center justify-between"><p class="font-semibold text-maroon" x-text="{{ \Illuminate\Support\Js::from(__('Member')) }} + ' ' + (i + 2)"></p><button type="button" class="text-sm text-red-700" @click="members.splice(i, 1)">Remove</button></div>
                                 <div class="mt-2 grid gap-3 sm:grid-cols-3">
                                     <input class="input" :name="`family_members[${i}][name]`" x-model="m.name" placeholder="Full name" aria-label="Member name" required>
                                     <select class="input" :name="`family_members[${i}][gotra]`" x-model="m.gotra" aria-label="Member gotra"><option value="">Select Gotra</option>@foreach($gotras as $g)<option>{{ $g }}</option>@endforeach</select>
@@ -189,7 +189,7 @@
                             @if($service->{$field})<h2 class="mt-3 text-xl text-maroon">{{ $label }}</h2><div class="prose-content">{!! $service->{$field} !!}</div>@endif
                         @endforeach
                     </div>
-                    <button type="button" class="mt-1 text-sm font-semibold text-primary" @click="open = !open" x-text="open ? 'Show less' : 'Read more'">Read more</button>
+                    <button type="button" class="mt-1 text-sm font-semibold text-primary" @click="open = !open" x-text="open ? {{ \Illuminate\Support\Js::from(__('Show less')) }} : {{ \Illuminate\Support\Js::from(__('Read more')) }}">Read more</button>
                 </div>
             @endif
         </div>

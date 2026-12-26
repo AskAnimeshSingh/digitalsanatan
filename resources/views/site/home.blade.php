@@ -33,11 +33,11 @@
                         <div class="container-x grid items-center gap-8 py-10 sm:py-16 md:grid-cols-[1.4fr_1fr]">
                             <div class="text-center md:text-left">
                                 <p class="font-display text-xl text-gold">॥ {{ setting('site.tagline') }} ॥</p>
-                                <p class="mt-3 font-display text-3xl sm:text-5xl">Puja, Chadhava and Seva in your name</p>
+                                <p class="mt-3 font-display text-3xl sm:text-5xl">Ardh Kumbh 2027, Haridwar</p>
                                 <p class="mx-auto mt-3 max-w-xl text-white/85 md:mx-0">{{ setting('footer.about') }}</p>
                                 <div class="mt-6 flex flex-wrap justify-center gap-3 md:justify-start">
-                                    <a class="btn btn-primary" href="{{ route('pujas.index') }}"><x-lucide-flame class="size-4"/> Book a Puja</a>
-                                    <a class="btn btn-gold" href="{{ route('kumbh.index') }}"><x-lucide-waves class="size-4"/> Ardh Kumbh 2028</a>
+                                    {{-- <a class="btn btn-primary" href="{{ route('pujas.index') }}"><x-lucide-flame class="size-4"/> Book a Puja</a> --}}
+                                    <a class="btn btn-gold" href="{{ route('kumbh.index') }}"><x-lucide-waves class="size-4"/> Ardh Kumbh 2027</a>
                                     <a class="btn btn-outline" href="{{ route('donate.index') }}">Donate</a>
                                 </div>
                             </div>
@@ -65,7 +65,7 @@
                 <section class="section hero-pattern text-white">
                     <div class="container-x grid gap-8 md:grid-cols-2 md:items-center">
                         <div>
-                            <p class="text-sm font-bold uppercase tracking-widest text-gold">Triveni Sangam · Prayagraj</p>
+                            <p class="text-sm font-bold uppercase tracking-widest text-gold">Har Ki Pauri · Haridwar</p>
                             <h2 class="mt-2 text-3xl sm:text-4xl">{{ $s->heading }}</h2>
                             <p class="mt-3 text-white/85">{{ $s->subheading }}</p>
                             <div class="mt-5 flex flex-wrap gap-3">
@@ -80,6 +80,23 @@
                                 <div class="rounded-xl bg-white/10 p-5 text-white/90">Bathing dates will be published here after they are verified against official notifications.</div>
                             @endforelse
                         </div>
+                    </div>
+                </section>
+                @break
+
+            @case('reels')
+                <section class="section">
+                    <div class="container-x">
+                        <x-heading :title="$s->heading" :subtitle="$s->subheading" :link="route('videos')"/>
+                        @if($s->items->isNotEmpty())
+                            <div class="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
+                                @foreach($s->items->take(8) as $item)
+                                    @if($item instanceof \App\Models\CommunityPost)<x-reel :post="$item"/>
+                                    @else<figure class="card overflow-hidden"><x-video :url="$item->video_url" :title="$item->title"/><figcaption class="p-3 text-sm font-semibold">{{ $item->title }}</figcaption></figure>@endif
+                                @endforeach
+                            </div>
+                        @endif
+                        <div class="text-center"><a class="btn btn-primary" href="{{ route('reels.create') }}"><x-lucide-upload class="size-4"/> Upload your video</a></div>
                     </div>
                 </section>
                 @break

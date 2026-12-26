@@ -19,7 +19,7 @@ class KumbhRegistrations extends Resource
 
     public string $singular = 'Registration';
 
-    public string $group = 'Ardh Kumbh 2028';
+    public string $group = 'Ardh Kumbh 2027';
 
     public string $icon = 'users';
 
@@ -35,7 +35,7 @@ class KumbhRegistrations extends Resource
 
     public function filters(): array
     {
-        return ['status' => self::STATUSES];
+        return ['status' => self::STATUSES, 'needs_protocol' => [1 => 'Protocol requested', 0 => 'No protocol']];
     }
 
     public function fields(?Model $record = null): array
@@ -43,6 +43,8 @@ class KumbhRegistrations extends Resource
         return [
             F::select('status')->options(self::STATUSES)->required(),
             F::select('assigned_to', 'Support representative')->options(fn () => Models\User::where('is_staff', true)->orderBy('name')->pluck('name', 'id')->all()),
+            F::text('coordinator_name')->help('Shown to the devotee on the tracking page'),
+            F::text('coordinator_phone')->help('Shown to the devotee on the tracking page'),
             F::textarea('internal_notes'),
             F::textarea('reply', 'Send a message to the devotee (email / SMS)'),
         ];
@@ -56,6 +58,8 @@ class KumbhRegistrations extends Resource
             'Preferred date' => $record->visit_date?->format('d M Y'), 'Accommodation' => $record->needs_accommodation ? 'Required' : 'No',
             'Travel help' => $record->needs_travel ? 'Required' : 'No', 'Protocol assistance' => $record->needs_protocol ? 'Requested' : 'No',
             'Protocol charge' => $record->payment_state,
+            'Arriving by' => Models\KumbhRegistration::ARRIVAL_MODES[$record->arrival_mode] ?? null, 'Arrival point' => $record->arrival_point,
+            'Senior citizens' => $record->senior_citizens ?: null, 'Wheelchair' => $record->needs_wheelchair ? 'Required' : null, 'Language' => $record->language,
             'Special assistance' => $record->special_assistance, 'Notes' => $record->notes,
         ];
     }

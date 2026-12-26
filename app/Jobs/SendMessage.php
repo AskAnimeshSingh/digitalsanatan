@@ -81,20 +81,23 @@ class SendMessage implements ShouldQueue
     {
         $token = setting('whatsapp.token');
         $phoneId = setting('whatsapp.phone_id');
-        $name = NotificationTemplate::where('key', $this->template)->value('whatsapp_template');
+        $otp = $this->template === 'otp';
+        $name = $otp ? setting('whatsapp.otp_template') : NotificationTemplate::where('key', $this->template)->value('whatsapp_template');
         if (! $token || ! $phoneId || ! $name) {
             throw new RuntimeException('WhatsApp Business API is not configured.');
+        }
+        // Meta rejects line breaks and runs of spaces inside a template parameter.
+        $parameter = [['type' => 'text', 'text' => trim(preg_replace('/\s+/', ' ', $this->body))]];
+        $components = [['type' => 'body', 'parameters' => $parameter]];
+        if ($otp) {
+            $components[] = ['type' => 'button', 'sub_type' => 'url', 'index' => '0', 'parameters' => $parameter];
         }
         // Meta Cloud API: only pre-approved templates may be sent.
         Http::timeout(15)->withToken($token)->post("https://graph.facebook.com/v21.0/{$phoneId}/messages", [
             'messaging_product' => 'whatsapp',
             'to' => $this->msisdn(),
             'type' => 'template',
-            'template' => [
-                'name' => $name,
-                'language' => ['code' => setting('whatsapp.language', 'en')],
-                'components' => [['type' => 'body', 'parameters' => [['type' => 'text', 'text' => $this->body]]]],
-            ],
+            'template' => ['name' => $name, 'language' => ['code' => setting('whatsapp.language', 'en')], 'components' => $components],
         ])->throw();
     }
 

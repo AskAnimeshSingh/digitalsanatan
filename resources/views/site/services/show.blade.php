@@ -1,5 +1,5 @@
 @php
-    $parent = ['puja' => ['Puja' => route('pujas.index')], 'chadhava' => ['Chadhava' => route('chadhava.index')], 'kumbh' => ['Ardh Kumbh 2028' => route('kumbh.index')]][$service->type];
+    $parent = ['puja' => ['Puja' => route('pujas.index')], 'chadhava' => ['Chadhava' => route('chadhava.index')], 'kumbh' => ['Ardh Kumbh 2027' => route('kumbh.index')]][$service->type];
     $packages = $service->activePackages;
     $selected = (int) old('service_package_id', $packages->first()?->id);
 @endphp

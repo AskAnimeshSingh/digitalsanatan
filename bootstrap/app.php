@@ -15,13 +15,15 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->web(append: [M\SecurityHeaders::class, M\EnsureActive::class]);
+        $middleware->web(append: [M\Localize::class, M\SecurityHeaders::class, M\EnsureActive::class]);
         $middleware->alias([
             'admin' => M\AdminAccess::class,
             'maintenance' => M\Maintenance::class,
             'track' => M\TrackVisit::class,
             'page.cache' => M\CachePage::class,
         ]);
+        // A changed password signs out every other session of that account.
+        $middleware->authenticateSessions();
         $middleware->preventRequestForgery(except: ['webhooks/razorpay']);
         $middleware->redirectGuestsTo(fn () => route('login'));
         // Set TRUSTED_PROXIES behind a load balancer or CDN.

@@ -16,6 +16,8 @@ class SettingsSchema
                 'social.facebook' => ['Facebook', 'url'], 'social.instagram' => ['Instagram', 'url'], 'social.youtube' => ['YouTube', 'url'], 'social.x' => ['X (Twitter)', 'url'],
                 'app.android_url' => ['Play Store URL', 'url'], 'app.ios_url' => ['App Store URL', 'url'],
                 'footer.about' => ['Footer about text', 'textarea'],
+                'footer.heading_1' => ['Footer column 1 heading', 'text', 'Links are managed under Menus & Footer'],
+                'footer.heading_2' => ['Footer column 2 heading', 'text'], 'footer.heading_3' => ['Footer column 3 heading', 'text'],
             ]],
             'appearance' => ['label' => 'Appearance', 'fields' => [
                 'theme.primary' => ['Primary (Bhagwa)', 'color'], 'theme.maroon' => ['Maroon', 'color'], 'theme.gold' => ['Gold', 'color'], 'theme.ivory' => ['Background', 'color'],
@@ -34,6 +36,9 @@ class SettingsSchema
                 'darshan.live_url' => ['Daily Darshan: YouTube live video link', 'youtube', 'Paste a video or live link such as https://www.youtube.com/live/XXXXXXXXXXX. Leave empty when nothing is live.'],
                 'darshan.live_title' => ['Live darshan title', 'text'],
             ]],
+            'translation' => ['label' => 'Languages', 'fields' => [
+                'translation.google_key' => ['Google Cloud Translation API key', 'secret', 'New content typed in admin is translated automatically between English and Hindi. Without a key, type the translations under Website > Translations.'],
+            ]],
             'tax' => ['label' => 'Receipts & Tax', 'fields' => [
                 'receipt.prefix' => ['Receipt number prefix', 'text'], 'receipt.footer' => ['Receipt footer text', 'textarea'],
                 'receipt.registration' => ['Registration details printed on receipts', 'textarea', 'Trust / society / Section 8 registration and PAN, if any'],
@@ -51,6 +56,7 @@ class SettingsSchema
             'messaging' => ['label' => 'SMS & WhatsApp', 'fields' => [
                 'sms.auth_key' => ['MSG91 auth key', 'secret'], 'sms.otp_template_id' => ['OTP DLT / flow template ID', 'text'],
                 'whatsapp.phone_id' => ['WhatsApp Cloud API phone number ID', 'text'], 'whatsapp.token' => ['WhatsApp access token', 'secret'], 'whatsapp.language' => ['Template language code', 'text'],
+                'whatsapp.otp_template' => ['WhatsApp login OTP template name', 'text', 'An approved "Authentication" template with a copy-code button'],
                 'fcm.project_id' => ['FCM project ID (mobile app phase)', 'text'], 'fcm.service_account' => ['FCM service account JSON (mobile app phase)', 'secret'],
             ]],
             'seo' => ['label' => 'SEO & Analytics', 'fields' => [
@@ -65,9 +71,11 @@ class SettingsSchema
                 'security.admin_ips' => ['Allowed admin IPs (comma separated, blank = any)', 'textarea', 'Your IP now: '.request()->ip()],
                 'kumbh.hero_title' => ['Kumbh hero title', 'text'], 'kumbh.hero_subtitle' => ['Kumbh hero subtitle', 'textarea'], 'kumbh.hero_image' => ['Kumbh hero image', 'image'],
                 'kumbh.intro' => ['Kumbh introduction', 'textarea'], 'kumbh.significance' => ['Religious significance', 'textarea'],
-                'kumbh.sangam' => ['Triveni Sangam & Prayagraj', 'textarea'], 'kumbh.travel' => ['Travel information', 'textarea'],
+                'kumbh.sangam' => ['Haridwar & Har Ki Pauri', 'textarea'], 'kumbh.travel' => ['Travel information', 'textarea'],
                 'kumbh.accommodation' => ['Accommodation information', 'textarea'], 'kumbh.safety' => ['Safety advisory', 'textarea'],
                 'kumbh.protocol' => ['Visitor protocol and guidelines', 'textarea'],
+                'kumbh.protocol_services' => ['Protocol assistance: what we help with', 'textarea', 'One item per line'],
+                'kumbh.protocol_excludes' => ['Protocol assistance: what we do not provide', 'textarea', 'One item per line'],
             ]],
         ];
     }

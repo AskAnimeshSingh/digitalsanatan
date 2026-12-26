@@ -8,7 +8,7 @@ Rules for any developer or AI agent working in this repository. Read this first.
 - Blade + Tailwind CSS 4 + Alpine.js. No SPA frameworks.
 - Local URL: http://localhost/digitalsanatan (front controller is `index.php` in the project root)
 - Current focus: **website and admin panel**. Mobile APIs (`/api/v1`) come next and must reuse the same services.
-- Headline module: **Ardh Kumbh 2028, Prayagraj** (`/ardh-kumbh-2028`).
+- Headline module: **Ardh Kumbh 2027, Haridwar** (`/ardh-kumbh-2027`).
 
 ## Non-negotiables
 1. Never trust a price or amount from the browser. Prices come from the database, on the server.

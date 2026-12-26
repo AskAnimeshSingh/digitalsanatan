@@ -1,8 +1,9 @@
 <x-layout :title="$tabs[$tab]" :noindex="true">
-    <div class="container-x section grid gap-6 lg:grid-cols-[16rem_1fr]">
-        <aside class="card h-fit p-2">
+    <div class="container-x section grid grid-cols-1 gap-6 lg:grid-cols-[16rem_minmax(0,1fr)]">
+        <aside class="card h-fit min-w-0 p-2">
             <div class="flex gap-1 overflow-x-auto lg:block">
                 @foreach($tabs as $key => $label)<a href="{{ route('account', $key === 'overview' ? null : $key) }}" @class(['block shrink-0 rounded-lg px-3 py-2 text-sm font-semibold whitespace-nowrap', 'bg-primary text-white' => $tab === $key, 'hover:bg-cream' => $tab !== $key])>{{ $label }}</a>@endforeach
+                <a href="{{ route('reels.create') }}" class="block shrink-0 rounded-lg px-3 py-2 text-sm font-semibold whitespace-nowrap hover:bg-cream">Upload Video / Blog</a>
                 <form method="post" action="{{ route('logout') }}" class="shrink-0">@csrf<button class="w-full rounded-lg px-3 py-2 text-left text-sm font-semibold text-red-700 hover:bg-cream">Logout</button></form>
             </div>
         </aside>
@@ -30,7 +31,7 @@
                 @empty <x-empty>No donations yet.</x-empty> @endforelse
             @elseif($tab === 'registrations')
                 @forelse($rows as $r)<div class="card mb-3 p-4"><strong>{{ $r->reference }}</strong> <span class="badge">{{ ucfirst(str_replace('_', ' ', $r->status)) }}</span><p class="text-sm">{{ $r->visitors }} visitor(s) · {{ $r->visit_date?->format('d M Y') ?? 'date not decided' }}</p></div>
-                @empty <x-empty>No registrations yet. <a class="text-primary underline" href="{{ route('kumbh.register') }}">Register for Ardh Kumbh 2028</a></x-empty> @endforelse
+                @empty <x-empty>No registrations yet. <a class="text-primary underline" href="{{ route('kumbh.register') }}">Register for Ardh Kumbh 2027</a></x-empty> @endforelse
             @elseif($tab === 'payments')
                 @if($rows->isEmpty())<x-empty>No payments yet.</x-empty>@else
                 <div class="table-wrap"><table class="table"><thead><tr><th>Date</th><th>Reference</th><th>Amount</th><th>Status</th><th></th></tr></thead><tbody>
@@ -63,11 +64,11 @@
                 </form>
                 <div class="mt-4 grid gap-4 md:grid-cols-2">
                     <div class="card p-5"><h2 class="text-lg text-maroon">Family members</h2>
-                        @foreach($members as $m)<form method="post" action="{{ route('account.remove', ['member', $m->id]) }}" class="flex justify-between py-1 text-sm">@csrf @method('delete')<span>{{ $m->name }} <span class="text-stone-500">{{ $m->relation }}</span></span><button class="text-red-700">Remove</button></form>@endforeach
+                        @foreach($members as $m)<form method="post" action="{{ route('account.remove', ['member', $m->id]) }}" class="flex justify-between gap-2 py-1 text-sm">@csrf @method('delete')<span class="min-w-0 break-words">{{ $m->name }} <span class="text-stone-500">{{ $m->relation }}</span></span><button class="shrink-0 text-red-700">Remove</button></form>@endforeach
                         <form method="post" action="{{ route('account.members') }}" class="mt-2 space-y-2">@csrf<input class="input" name="name" placeholder="Name" required><input class="input" name="relation" placeholder="Relation"><input class="input" name="gotra" placeholder="Gotra"><button class="btn btn-outline btn-sm">Add member</button></form></div>
                     <div class="card p-5"><h2 class="text-lg text-maroon">Address book</h2>
-                        @foreach($addresses as $a)<form method="post" action="{{ route('account.remove', ['address', $a->id]) }}" class="flex justify-between gap-2 py-1 text-sm">@csrf @method('delete')<span>{{ $a->label }}: {{ $a->line1 }}, {{ $a->city }} {{ $a->pincode }}</span><button class="text-red-700">Remove</button></form>@endforeach
-                        <form method="post" action="{{ route('account.addresses') }}" class="mt-2 grid grid-cols-2 gap-2">@csrf
+                        @foreach($addresses as $a)<form method="post" action="{{ route('account.remove', ['address', $a->id]) }}" class="flex justify-between gap-2 py-1 text-sm">@csrf @method('delete')<span class="min-w-0 break-words">{{ $a->label }}: {{ $a->line1 }}, {{ $a->city }} {{ $a->pincode }}</span><button class="shrink-0 text-red-700">Remove</button></form>@endforeach
+                        <form method="post" action="{{ route('account.addresses') }}" class="mt-2 grid gap-2 sm:grid-cols-2">@csrf
                             @foreach(['label' => 'Label', 'name' => 'Name', 'mobile' => 'Mobile', 'line1' => 'Address', 'city' => 'City', 'state' => 'State', 'pincode' => 'PIN'] as $n => $ph)<input class="input" name="{{ $n }}" placeholder="{{ $ph }}" required>@endforeach
                             <button class="btn btn-outline btn-sm">Add address</button></form></div>
                     <form method="post" action="{{ route('account.password') }}" class="card space-y-2 p-5 md:col-span-2">@csrf<h2 class="text-lg text-maroon">Change password</h2>

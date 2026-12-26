@@ -16,7 +16,7 @@ class KumbhUpdates extends Resource
 
     public string $singular = 'Update';
 
-    public string $group = 'Ardh Kumbh 2028';
+    public string $group = 'Ardh Kumbh 2027';
 
     public string $icon = 'radio';
 

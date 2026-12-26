@@ -35,6 +35,8 @@ class Registry
         'yatra' => R\YatraPackages::class,
         'gallery' => R\Gallery::class,
         'testimonials' => R\Testimonials::class,
+        'community-posts' => R\CommunityPosts::class,
+        'translations' => R\Translations::class,
         'faqs' => R\Faqs::class,
         'enquiries' => R\Enquiries::class,
         'newsletter' => R\Newsletter::class,

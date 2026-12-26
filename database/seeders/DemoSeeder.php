@@ -25,7 +25,7 @@ class DemoSeeder extends Seeder
         $bade = $temple('bade-hanuman-prayagraj', ['name' => 'Bade Hanuman Mandir', 'image' => 'images/photos/sangam-boat.webp', 'city' => 'Prayagraj', 'state' => 'Uttar Pradesh', 'deity_id' => $hanuman->id, 'in_kumbh' => true, 'excerpt' => 'Sample entry: the reclining Hanuman temple near the Sangam.']);
 
         $service = function (string $type, string $slug, string $title, ?int $templeId, array $packages, array $extra = []) {
-            $s = M\Service::firstOrCreate(['slug' => $slug], $extra + ['image' => $type === 'kumbh' ? 'images/photos/sangam-boat.webp' : 'images/photos/temple-bell.webp', 'type' => $type, 'title' => $title, 'temple_id' => $templeId, 'excerpt' => 'Sample listing. Edit or delete it from the admin panel.', 'is_featured' => true]);
+            $s = M\Service::firstOrCreate(['slug' => $slug], $extra + ['image' => $type === 'kumbh' ? 'images/photos/aarti.webp' : 'images/photos/temple-bell.webp', 'type' => $type, 'title' => $title, 'temple_id' => $templeId, 'excerpt' => 'Sample listing. Edit or delete it from the admin panel.', 'is_featured' => true]);
             if ($s->wasRecentlyCreated) {
                 foreach ($packages as $i => [$name, $price, $members]) {
                     $s->packages()->create(['name' => $name, 'price' => $price, 'max_members' => $members, 'sort_order' => $i]);
@@ -34,7 +34,7 @@ class DemoSeeder extends Seeder
         };
         $service('puja', 'rudrabhishek', 'Rudrabhishek Puja', $kashi->id, [['Individual', 1100, 1], ['Family', 2100, 4]], ['duration' => '45 minutes']);
         $service('chadhava', 'bel-patra-offering', 'Bel Patra Offering', $kashi->id, [['11 Bel Patra', 151, 1], ['108 Bel Patra', 501, 1]], ['allows_quantity' => true, 'requires_date' => false]);
-        $service('kumbh', 'sangam-sankalp-seva', 'Sangam Sankalp Seva', $bade->id, [['Sankalp', 501, 1], ['Family Sankalp', 1101, 5]]);
+        $service('kumbh', 'ganga-sankalp-seva', 'Ganga Sankalp Seva', $bade->id, [['Sankalp', 501, 1], ['Family Sankalp', 1101, 5]]);
 
         M\DonationCampaign::firstOrCreate(['slug' => 'annadan-seva'], ['title' => 'Annadan Seva', 'image' => 'images/photos/varanasi-aarti.webp', 'category' => 'annadan', 'excerpt' => 'Sample campaign: meals for pilgrims and the needy.', 'suggested_amounts' => [251, 501, 1100, 2100], 'is_featured' => true]);
     }

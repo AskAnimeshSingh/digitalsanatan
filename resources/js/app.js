@@ -17,7 +17,7 @@ Alpine.store('me', {
     },
     async load() {
         try {
-            const res = await fetch(`${base}/me/state`, { headers: { Accept: 'application/json' } });
+            const res = await fetch(`${base}/me/state`, { headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' } });
             if (!res.ok) return;
             const data = await res.json();
             Object.assign(this, { user: data.user, items: data.items, personal: data.unreadPersonal });
@@ -69,7 +69,7 @@ document.querySelectorAll('[data-share]').forEach((button) => button.addEventLis
     const data = { title: document.title, url: location.href };
     if (navigator.share) return navigator.share(data).catch(() => {});
     await navigator.clipboard.writeText(data.url);
-    button.textContent = 'Link copied';
+    button.textContent = document.documentElement.lang === 'hi' ? 'लिंक कॉपी हुआ' : 'Link copied';
 }));
 
 // Dates show as dd/mm/yyyy; the form still submits yyyy-mm-dd.
@@ -91,4 +91,19 @@ if (dates.length) {
             if (input.getAttribute('form')) shown.setAttribute('form', input.getAttribute('form'));
         });
     });
+}
+
+// Highlights the section being read in a sticky section menu.
+const sectionNav = document.querySelector('[data-section-nav]');
+if (sectionNav) {
+    const links = [...sectionNav.querySelectorAll('a[href^="#"]')];
+    const observer = new IntersectionObserver((entries) => entries.filter((e) => e.isIntersecting).forEach((entry) => {
+        links.forEach((link) => {
+            const active = link.hash === `#${entry.target.id}`;
+            link.setAttribute('aria-current', active);
+            const row = link.parentElement;
+            if (active) row.scrollTo({ left: link.offsetLeft - (row.clientWidth - link.clientWidth) / 2, behavior: 'smooth' });
+        });
+    }), { rootMargin: '-35% 0px -60% 0px' });
+    links.forEach((link) => { const section = document.querySelector(link.hash); if (section) observer.observe(section); });
 }

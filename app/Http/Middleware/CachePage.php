@@ -25,7 +25,7 @@ class CachePage
             return $next($request);
         }
 
-        $key = 'page:'.PageCache::version().':'.sha1($request->fullUrl());
+        $key = 'page:'.PageCache::version().':'.sha1(app()->getLocale().'|'.$request->fullUrl());
         if ($html = Cache::get($key)) {
             return response(str_replace(self::TOKEN, csrf_token(), $html))->header('X-Page-Cache', 'HIT');
         }
