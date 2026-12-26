@@ -17,7 +17,7 @@ class KumbhDates extends Resource
 
     public string $singular = 'Date';
 
-    public string $group = 'Ardh Kumbh 2028';
+    public string $group = 'Ardh Kumbh 2027';
 
     public string $icon = 'calendar-check';
 

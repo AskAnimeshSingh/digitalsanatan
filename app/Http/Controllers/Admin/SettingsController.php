@@ -91,7 +91,7 @@ class SettingsController extends Controller
     {
         $data = $request->validate(['channel' => 'required|in:email,sms,whatsapp', 'to' => 'required|string|max:190']);
         try {
-            SendMessage::dispatchSync($data['channel'], $data['to'], $data['channel'] === 'email' ? 'test' : 'otp', 'Test message', 'This is a test message from '.site_name().'.');
+            SendMessage::dispatchSync($data['channel'], $data['to'], $data['channel'] === 'email' ? 'test' : 'otp', 'Test message', $data['channel'] === 'email' ? 'This is a test message from '.site_name().'.' : '123456');
         } catch (Throwable $e) {
             return back()->withErrors(['to' => 'Sending failed: '.$e->getMessage()]);
         }

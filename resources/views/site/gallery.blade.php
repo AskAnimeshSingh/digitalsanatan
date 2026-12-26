@@ -1,7 +1,7 @@
 <x-layout :title="$title" :crumbs="[$title => null]">
     <div class="container-x section">
         <x-heading :title="$title" :level="1"/>
-        @if($items->isEmpty())<x-empty>Content will appear here soon.</x-empty>@endif
+        @if($items->isEmpty() && empty($shared?->count()))<x-empty>Content will appear here soon.</x-empty>@endif
         <div class="grid gap-4 grid-cols-1 min-[420px]:grid-cols-2 lg:grid-cols-3">
             @foreach($items as $item)
                 <figure class="card overflow-hidden">
@@ -12,5 +12,9 @@
             @endforeach
         </div>
         <div class="mt-6">{{ $items->links() }}</div>
+        @if(! empty($shared?->count()))
+            <h2 class="mt-8 mb-4 text-2xl text-maroon">Shared by our community</h2>
+            <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">@foreach($shared as $post)<x-reel :post="$post"/>@endforeach</div>
+        @endif
     </div>
 </x-layout>

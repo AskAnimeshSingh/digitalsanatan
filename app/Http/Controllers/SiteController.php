@@ -27,7 +27,10 @@ class SiteController extends Controller
                 'events' => M\Event::upcoming()->limit($limit)->get(),
                 'articles' => M\Article::where('is_active', true)->orderByDesc('is_featured')->latest()->limit($limit)->get(),
                 'testimonials' => M\Testimonial::where('is_active', true)->orderBy('sort_order')->limit($limit)->get(),
-                'faqs' => M\Faq::where('is_active', true)->orderBy('sort_order')->limit($limit)->get(),
+                'reels' => M\CommunityPost::approved()->where('type', 'video')->limit(min($limit, 8))->get()
+                    ->concat(M\GalleryItem::where('is_active', true)->where('type', 'video')->orderBy('sort_order')->latest()->limit(4)->get()),
+                // Puja and Chadhava questions are left off the home page while those services are hidden.
+                'faqs' => M\Faq::where('is_active', true)->whereNotIn('topic', ['puja', 'chadhava'])->orderBy('sort_order')->limit($limit)->get(),
                 default => collect(),
             };
         });
@@ -62,12 +65,8 @@ class SiteController extends Controller
 
     public function gallery()
     {
-        return view('site.gallery', ['items' => M\GalleryItem::where('is_active', true)->where('type', 'photo')->orderBy('sort_order')->latest()->paginate(24), 'title' => 'Gallery']);
-    }
-
-    public function videos()
-    {
-        return view('site.gallery', ['items' => M\GalleryItem::where('is_active', true)->where('type', 'video')->orderBy('sort_order')->latest()->paginate(12), 'title' => 'Videos']);
+        return view('site.gallery', ['items' => M\GalleryItem::where('is_active', true)->where('type', 'photo')->orderBy('sort_order')->latest()->paginate(24), 'title' => 'Gallery',
+            'shared' => M\CommunityPost::approved()->where('type', 'image')->limit(24)->get()]);
     }
 
     public function testimonials()
@@ -83,12 +82,12 @@ class SiteController extends Controller
     public function sitemap()
     {
         $xml = Cache::remember('sitemap.'.PageCache::version(), 3600, function () {
-            $urls = collect(['/', '/temples', '/pujas', '/chadhava', '/donate', '/ardh-kumbh-2028', '/darshan', '/events', '/library', '/yatra', '/gallery', '/videos', '/faqs', '/contact'])
+            $urls = collect(['/', '/temples', '/pujas', '/chadhava', '/donate', '/ardh-kumbh-2027', '/darshan', '/events', '/library', '/yatra', '/gallery', '/videos', '/blogs', '/faqs', '/contact'])
                 ->map(fn ($p) => [url($p), null]);
 
             $add = function ($query, callable $link) use (&$urls) {
-                foreach ($query->with('seo')->lazy(500) as $row) {
-                    if (! str_starts_with((string) $row->seo?->robots, 'noindex')) {
+                foreach ($query->when(method_exists($query->getModel(), 'seo'), fn ($q) => $q->with('seo'))->lazy(500) as $row) {
+                    if (! str_starts_with((string) (method_exists($row, 'seo') ? $row->seo?->robots : ''), 'noindex')) {
                         $urls->push([$link($row), $row->updated_at]);
                     }
                 }
@@ -99,6 +98,7 @@ class SiteController extends Controller
             $add(M\Event::where('is_active', true), fn ($r) => route('events.show', $r->slug));
             $add(M\Article::where('is_active', true), fn ($r) => route('library.show', $r->slug));
             $add(M\YatraPackage::where('is_active', true), fn ($r) => route('yatra.show', $r->slug));
+            $add(M\CommunityPost::where('status', 'approved')->where('type', 'blog'), fn ($r) => route('blogs.show', $r->id));
             $add(M\Page::published(), fn ($r) => route('page', $r->slug));
 
             return view('site.sitemap', ['urls' => $urls])->render();

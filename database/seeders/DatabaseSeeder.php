@@ -18,7 +18,7 @@ class DatabaseSeeder extends Seeder
         $this->roles();
         $this->admin();
         $this->localAdmin();
-        $this->call(ContentSeeder::class);
+        $this->call([ContentSeeder::class, KumbhSeeder::class]);
     }
 
     private function roles(): void
@@ -34,7 +34,7 @@ class DatabaseSeeder extends Seeder
         }
 
         $for = fn (array $keys) => collect($names)->filter(fn ($n) => in_array(Str::before($n, '.'), $keys, true))->values()->all();
-        $content = ['temples', 'deities', 'temple-categories', 'pujas', 'chadhava', 'kumbh-seva', 'service-categories', 'home-sections', 'banners', 'pages', 'menus', 'darshans', 'articles', 'yatra', 'gallery', 'testimonials', 'faqs', 'events', 'kumbh-dates', 'kumbh-updates', 'announcements', 'seo', 'redirects'];
+        $content = ['temples', 'deities', 'temple-categories', 'pujas', 'chadhava', 'kumbh-seva', 'service-categories', 'home-sections', 'banners', 'pages', 'menus', 'darshans', 'articles', 'yatra', 'gallery', 'testimonials', 'faqs', 'events', 'kumbh-dates', 'kumbh-updates', 'announcements', 'seo', 'redirects', 'community-posts', 'translations'];
         $roles = [
             'super-admin' => [],
             'admin' => collect($names)->reject(fn ($n) => $n === 'settings.manage')->values()->all(),
@@ -51,10 +51,10 @@ class DatabaseSeeder extends Seeder
         }
     }
 
-    /** Easy sign in for development. Skipped in production, where this password would hand over the site. */
+    /** Easy sign in for development. Only on a developer machine; anywhere else this password would hand over the site. */
     private function localAdmin(): void
     {
-        if (app()->isProduction()) {
+        if (! app()->environment('local', 'testing')) {
             return;
         }
         $user = M\User::firstOrNew(['email' => 'admin@gmail.com']);

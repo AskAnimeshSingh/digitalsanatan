@@ -39,7 +39,7 @@ class SeoPages extends Resource
     public function fields(?Model $record = null): array
     {
         return [
-            F::text('path')->required()->help('e.g. / or /temples or /ardh-kumbh-2028'),
+            F::text('path')->required()->help('e.g. / or /temples or /ardh-kumbh-2027'),
             ...SeoFields::all(),
         ];
     }

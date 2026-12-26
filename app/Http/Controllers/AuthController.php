@@ -16,6 +16,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Password;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -33,9 +34,18 @@ class AuthController extends Controller
         $field = str_contains($data['identifier'], '@') ? 'email' : 'mobile';
         $user = User::where($field, $data['identifier'])->first();
 
+        // Per account as well as per IP, so guessing from many addresses is slowed too.
+        $attempts = 'login:'.strtolower($data['identifier']);
+        if (RateLimiter::tooManyAttempts($attempts, 10)) {
+            throw ValidationException::withMessages(['identifier' => 'Too many attempts. Try again in '.ceil(RateLimiter::availableIn($attempts) / 60).' minute(s), or log in with OTP.']);
+        }
+
         if (! $user || ! $user->is_active || ! Hash::check($data['password'], $user->password)) {
+            RateLimiter::hit($attempts, 900);
             throw ValidationException::withMessages(['identifier' => 'These credentials do not match our records.']);
         }
+
+        RateLimiter::clear($attempts);
 
         // Second step for staff: a code sent to their email.
         if ($user->is_staff && ($user->two_factor || setting('security.admin_2fa') === '1') && $user->email) {
@@ -85,8 +95,14 @@ class AuthController extends Controller
             $user = User::create([$field => $identifier, 'name' => $data['name'] ?: 'Devotee', 'password' => Str::random(40)]);
         }
         abort_unless($user->is_active, 403, 'This account is suspended.');
-        if ($field === 'email' && ! $user->email_verified_at) {
-            $user->forceFill(['email_verified_at' => now()])->save();
+        $verified = $field.'_verified_at';
+        if (! $user->{$verified}) {
+            // Someone else may have registered this number or address first. Its real owner has now
+            // proven it, so any password and sessions set before that proof stop working.
+            if (! $user->is_staff && ! $user->wasRecentlyCreated) {
+                $user->forceFill(['password' => Str::random(40), 'remember_token' => Str::random(60)]);
+            }
+            $user->forceFill([$verified => now()])->save();
         }
 
         $remember = (bool) $request->session()->pull('otp.remember');
@@ -156,7 +172,7 @@ class AuthController extends Controller
     {
         $data = $request->validate(['token' => 'required', 'email' => 'required|email', 'password' => 'required|confirmed|min:8']);
         $status = Password::reset($data, function (User $user, string $password) {
-            $user->forceFill(['password' => $password, 'remember_token' => Str::random(60)])->save();
+            $user->forceFill(['password' => $password, 'remember_token' => Str::random(60), 'email_verified_at' => $user->email_verified_at ?? now()])->save();
             event(new PasswordReset($user));
         });
         if ($status !== Password::PASSWORD_RESET) {

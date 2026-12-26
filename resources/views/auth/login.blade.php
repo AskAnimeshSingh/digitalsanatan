@@ -9,6 +9,7 @@
             </div>
             <form x-show="mode === 'otp'" method="post" action="{{ route('otp.request') }}" class="mt-4 space-y-3">@csrf
                 <x-field name="identifier" label="Mobile number or email" :required="true"/>
+                <p class="text-xs text-stone-500">Mobile numbers receive the code on WhatsApp or SMS. Email addresses receive it by email.</p>
                 <button class="btn btn-primary w-full" data-once>Send OTP</button>
             </form>
             <form x-show="mode === 'password'" x-cloak method="post" action="{{ route('login') }}" class="mt-4 space-y-3">@csrf

@@ -17,7 +17,7 @@
                 (function () {
                     var button = document.getElementById('pay'), error = document.getElementById('pay-error');
                     function show(message) { error.textContent = message; error.classList.remove('hidden'); }
-                    if (!window.Razorpay) { show('The payment window could not load. Check your connection and refresh.'); return; }
+                    if (!window.Razorpay) { show(@js(__('The payment window could not load. Check your connection and refresh.'))); return; }
                     var options = @json([
                         'key' => $keyId, 'order_id' => $payment->razorpay_order_id, 'amount' => \App\Services\PaymentService::paise($payment->amount), 'currency' => $payment->currency,
                         'name' => site_name(), 'description' => $payable->reference, 'image' => brand_logo(),
@@ -27,12 +27,12 @@
                     options.handler = function (response) {
                         var form = document.getElementById('verify');
                         ['razorpay_order_id', 'razorpay_payment_id', 'razorpay_signature'].forEach(function (k) { form.elements[k].value = response[k]; });
-                        button.disabled = true; button.textContent = 'Verifying payment…';
+                        button.disabled = true; button.textContent = @js(__('Verifying payment…'));
                         form.submit();
                     };
                     var checkout = new Razorpay(options);
-                    checkout.on('payment.failed', function (r) { show(r.error.description || 'Payment failed. You can try again.'); });
-                    button.disabled = false; button.textContent = 'Pay now';
+                    checkout.on('payment.failed', function (r) { show(r.error.description || @js(__('Payment failed. You can try again.'))); });
+                    button.disabled = false; button.textContent = @js(__('Pay now'));
                     button.addEventListener('click', function () { error.classList.add('hidden'); checkout.open(); });
                     checkout.open();
                 })();

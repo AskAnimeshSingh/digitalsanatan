@@ -74,7 +74,7 @@
             <img src="{{ brand_logo() }}" alt="{{ site_name() }} logo" width="64" height="64" class="size-10 shrink-0 sm:size-12 lg:size-14">
             <span class="min-w-0 text-center leading-tight lg:text-left">
                 <span class="block whitespace-nowrap font-display text-[13px] leading-tight text-maroon min-[400px]:text-[15px] sm:text-2xl lg:text-base xl:text-xl">{{ setting('site.name_hi', site_name()) }}</span>
-                <span class="block whitespace-nowrap text-[7.5px] font-semibold uppercase text-primary min-[400px]:text-[9px] sm:text-xs lg:hidden xl:block xl:text-[10px] xl:tracking-wide">{{ site_name() }}</span>
+                <span translate="no" class="block whitespace-nowrap text-[7.5px] font-semibold uppercase text-primary min-[400px]:text-[9px] sm:text-xs lg:hidden xl:block xl:text-[10px] xl:tracking-wide">{{ site_name() }}</span>
             </span>
         </a>
 
@@ -91,7 +91,8 @@
             @endforeach
         </nav>
 
-        <div class="flex shrink-0 items-center justify-end">
+        <div class="flex shrink-0 items-center justify-end gap-1 sm:gap-2">
+            <x-language-switch/>
             <a x-show="!$store.me.user" href="{{ route('login') }}" class="btn btn-primary btn-sm px-2.5 sm:px-4 sm:py-2"><x-lucide-user class="size-4"/><span class="hidden sm:inline">Login</span><span class="sr-only sm:hidden">Login</span></a>
             <a x-cloak x-show="$store.me.user" :href="$store.me.user?.staff ? '{{ url('admin') }}' : '{{ url('account') }}'" class="btn btn-outline btn-sm sm:px-4 sm:py-2">
                 <x-lucide-circle-user class="size-4"/><span class="hidden max-w-24 truncate sm:inline lg:hidden xl:inline" x-text="$store.me.user?.name"></span>
@@ -104,7 +105,7 @@
     <div class="absolute inset-0 bg-black/50" @click="menu = false"></div>
     <aside class="absolute inset-y-0 left-0 w-72 max-w-[85%] overflow-y-auto bg-ivory p-4">
         <div class="flex items-center justify-between mb-3"><strong class="font-display text-maroon text-lg">Menu</strong><button @click="menu = false" aria-label="Close menu" class="p-2"><x-lucide-x class="size-5"/></button></div>
-        <form action="{{ route('search') }}" class="mb-3"><input class="input" type="search" name="q" placeholder="Search temples, puja..."></form>
+        <form action="{{ route('search') }}" class="mb-3"><input class="input" type="search" name="q" placeholder="Search temples, events..."></form>
         @foreach($header as $item)
             <a href="{{ \Illuminate\Support\Str::startsWith($item->url, '/') ? url($item->url) : $item->url }}" @class(['block rounded-lg px-3 py-2.5 font-semibold hover:bg-cream', 'bg-primary text-white hover:bg-primary' => $item->highlight])>{{ $item->label }}</a>
             @foreach($item->children as $child)<a class="block px-6 py-2 text-sm" href="{{ \Illuminate\Support\Str::startsWith($child->url, '/') ? url($child->url) : $child->url }}">{{ $child->label }}</a>@endforeach
@@ -132,7 +133,7 @@
             <p class="mt-2 font-display text-gold">{{ setting('site.tagline') }}</p>
             <p class="mt-2 text-sm">{{ setting('footer.about') }}</p>
         </div>
-        @foreach(['footer_1' => 'Foundation', 'footer_2' => 'Get Involved', 'footer_3' => 'Policies'] as $location => $heading)
+        @foreach(['footer_1' => setting('footer.heading_1', 'Foundation'), 'footer_2' => setting('footer.heading_2', 'Get Involved'), 'footer_3' => setting('footer.heading_3', 'Policies')] as $location => $heading)
             <div>
                 <h2 class="mb-3 text-lg text-gold">{{ $heading }}</h2>
                 @foreach($menus[$location] ?? [] as $item)
@@ -157,9 +158,9 @@
 </footer>
 
 <nav class="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-gold/30 bg-white text-[11px] font-semibold lg:hidden pb-[env(safe-area-inset-bottom)]" aria-label="Quick">
-    @foreach([['home', '/', 'house', 'Home'], ['pujas*', 'pujas', 'flame', 'Puja'], ['ardh-kumbh*', 'ardh-kumbh-2028', 'waves', 'Kumbh'], ['chadhava*', 'chadhava', 'flower-2', 'Chadhava'], ['donate*', 'donate', 'heart-handshake', 'Donate']] as [$pattern, $link, $icon, $label])
-        @php($active = $pattern === 'home' ? request()->is('/') : request()->is($pattern))
-        <a href="{{ url($link) }}" @class(['flex flex-col items-center gap-0.5 py-2', 'text-primary' => $active, 'text-stone-600' => ! $active])>
+    @foreach([['/', '', 'house', 'Home'], ['daily-darshan*', 'daily-darshan', 'radio', 'Live Darshan'], ['ardh-kumbh*', 'ardh-kumbh-2027', 'waves', 'Ardh Kumbh'], ['donate*', 'donate', 'heart-handshake', 'Donate'], ['account*', 'account', 'circle-user', 'Profile']] as [$pattern, $link, $icon, $label])
+        @php($active = request()->is($pattern))
+        <a href="{{ url($link) }}" @if($active) aria-current="page" @endif @class(['flex flex-col items-center gap-0.5 whitespace-nowrap py-2', 'text-primary' => $active, 'text-stone-600' => ! $active])>
             <x-dynamic-component :component="'lucide-'.$icon" class="size-5"/>{{ $label }}
         </a>
     @endforeach
@@ -167,7 +168,7 @@
 
 @if(setting('sound.enabled') === '1')
     <button type="button" data-ghanti data-src="{{ media_url(setting('sound.bell'), 'sounds/temple-bell.wav') }}" aria-label="Ring the temple bell" title="Ring the temple bell"
-        class="fixed right-3 bottom-20 z-20 grid size-14 place-items-center rounded-full border-2 border-gold bg-maroon text-gold shadow-lg lg:right-5 lg:bottom-5">
+        class="fixed right-3 bottom-20 z-[35] grid size-14 place-items-center rounded-full border-2 border-gold bg-maroon text-gold shadow-lg lg:right-5 lg:bottom-5">
         <svg viewBox="0 0 24 24" class="size-8 origin-top" fill="currentColor" aria-hidden="true"><path d="M11 1h2v2.1a2 2 0 0 1 1 1.7V6c3 1.200 3 5.500 3.500 8.500.3 1.600 1 2.700 2 3.500H4.500c1-.8 1.700-1.900 2-3.500C7 11.500 7 7.200 10 6V4.800a2 2 0 0 1 1-1.700zM4 19h16v1.500H4zm8 2a1.600 1.600 0 1 1 0 3.200A1.600 1.600 0 0 1 12 21z"/></svg>
     </button>
 @endif

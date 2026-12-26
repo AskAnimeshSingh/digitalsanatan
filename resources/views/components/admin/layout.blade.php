@@ -27,7 +27,10 @@
 <body class="bg-stone-50" x-data="{ side: false }">
 <div x-cloak x-show="side" class="fixed inset-0 z-30 bg-black/50 lg:hidden" @click="side = false"></div>
 <aside class="fixed inset-y-0 left-0 z-40 w-64 -translate-x-full overflow-y-auto bg-maroon text-white transition-transform lg:translate-x-0" :class="side && '!translate-x-0'">
-    <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-2 p-4"><img src="{{ brand_logo() }}" alt="" class="size-10"><span class="font-display text-gold leading-tight">{{ site_name() }}</span></a>
+    <div class="flex items-center justify-between p-4">
+        <a href="{{ route('admin.dashboard') }}" class="flex min-w-0 items-center gap-2"><img src="{{ brand_logo() }}" alt="" class="size-10 shrink-0"><span class="min-w-0 font-display leading-tight text-gold">{{ site_name() }}</span></a>
+        <button type="button" class="rounded p-2 hover:bg-white/10 lg:hidden" @click="side = false" aria-label="Close menu"><x-lucide-x class="size-5"/></button>
+    </div>
     <nav class="px-2 pb-8 text-sm">
         @foreach($fixed as [$route, $label, $icon])
             <a href="{{ route($route) }}" @class(['flex items-center gap-2 rounded-lg px-3 py-2 hover:bg-white/10', 'bg-primary' => request()->routeIs(str_replace('.index', '.*', $route))])><x-dynamic-component :component="'lucide-'.$icon" class="size-4"/>{{ $label }}</a>
@@ -45,6 +48,7 @@
         <button class="lg:hidden" @click="side = true" aria-label="Menu"><x-lucide-menu class="size-6"/></button>
         <form action="{{ route('admin.bookings.index') }}" class="hidden sm:block"><input class="input !py-1.5 w-72" name="q" placeholder="Search bookings by reference or mobile"></form>
         <div class="ml-auto flex items-center gap-3">
+            <x-language-switch/>
             <div x-data="{ open: false }" class="relative">
                 <button @click="open = !open" class="relative p-1" aria-label="Alerts"><x-lucide-bell class="size-5"/>@if($newEnquiries + $newKumbh)<span class="absolute -right-1 -top-1 rounded-full bg-primary px-1 text-[10px] text-white">{{ $newEnquiries + $newKumbh }}</span>@endif</button>
                 <div x-cloak x-show="open" @click.outside="open = false" class="card absolute right-0 top-9 w-64 p-2 text-sm">
@@ -62,7 +66,7 @@
             </div>
         </div>
     </header>
-    <main class="p-4 sm:p-6">
+    <main class="min-w-0 p-4 sm:p-6">
         <x-alerts/>
         {{ $slot }}
     </main>

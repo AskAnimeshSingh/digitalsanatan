@@ -66,3 +66,6 @@
     body:has(.buy-bar) { padding-bottom: 9rem; }
     body:has(.buy-bar) [data-ghanti] { bottom: calc(8.5rem + env(safe-area-inset-bottom)); }
 }
+
+/* Letter spacing breaks joined Devanagari letters. */
+html[lang='hi'] * { letter-spacing: normal !important; }

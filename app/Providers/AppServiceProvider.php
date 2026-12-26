@@ -4,6 +4,9 @@ namespace App\Providers;
 
 use App\Models\Announcement;
 use App\Models\MenuItem;
+use App\Models\Setting;
+use App\Services\I18n\ContentTranslator;
+use App\Services\I18n\Dictionary;
 use App\Support\Settings;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Support\Facades\Cache;
@@ -17,6 +20,7 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->scoped(Settings::class);
+        $this->app->scoped(Dictionary::class);
     }
 
     public function boot(): void
@@ -26,6 +30,16 @@ class AppServiceProvider extends ServiceProvider
 
         if ($this->app->environment('production')) {
             URL::forceScheme('https');
+        }
+
+        // Text saved anywhere in admin is queued for the other language.
+        foreach ([...array_keys(ContentTranslator::FIELDS), Setting::class] as $model) {
+            $model::saved(function ($record) {
+                $translator = app(ContentTranslator::class);
+                if ($translator->register($record) && $translator->configured()) {
+                    dispatch(fn () => app(ContentTranslator::class)->translatePending(100))->afterResponse();
+                }
+            });
         }
 
         ResetPassword::createUrlUsing(fn ($user, string $token) => route('password.reset', $token).'?email='.urlencode($user->email));

@@ -149,6 +149,7 @@ class CatalogController extends Controller
             'events' => M\Event::upcoming()->where('in_kumbh', true)->limit(6)->get(),
             'campaigns' => M\DonationCampaign::open()->withRaised()->where('category', 'kumbh')->limit(3)->get(),
             'faqs' => M\Faq::where('is_active', true)->where('topic', 'kumbh')->orderBy('sort_order')->get(),
+            'protocolFee' => EnquiryController::protocolFee(),
         ]);
     }
 

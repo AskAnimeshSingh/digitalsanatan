@@ -2,7 +2,17 @@
 
 use App\Http\Controllers\Admin as A;
 use App\Http\Controllers as C;
+use App\Http\Middleware\Localize;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+
+Route::get('language/{locale}', function (string $locale) {
+    abort_unless(isset(Localize::LOCALES[$locale]), 404);
+    // Only ever go back to a page of this site.
+    $back = (string) request()->headers->get('referer');
+
+    return redirect()->to(str_starts_with($back, url('/')) ? $back : url('/'))->withCookie(cookie()->forever('lang', $locale));
+})->name('language');
 
 Route::get('sitemap.xml', [C\SiteController::class, 'sitemap']);
 Route::get('robots.txt', [C\SiteController::class, 'robots']);
@@ -12,9 +22,11 @@ Route::middleware('maintenance')->group(function () {
     // ----- Cacheable public pages -----
     Route::middleware(['track', 'page.cache'])->group(function () {
         Route::get('/', [C\SiteController::class, 'home'])->name('home');
-        Route::get('search', [C\SiteController::class, 'search'])->name('search');
+        Route::middleware('throttle:60,1')->get('search', [C\SiteController::class, 'search'])->name('search');
         Route::get('gallery', [C\SiteController::class, 'gallery'])->name('gallery');
-        Route::get('videos', [C\SiteController::class, 'videos'])->name('videos');
+        Route::get('videos', [C\ReelController::class, 'videos'])->name('videos');
+        Route::get('blogs', [C\ReelController::class, 'blogs'])->name('blogs.index');
+        Route::get('blogs/{id}', [C\ReelController::class, 'blog'])->whereNumber('id')->name('blogs.show');
         Route::get('testimonials', [C\SiteController::class, 'testimonials'])->name('testimonials');
         Route::get('faqs', [C\SiteController::class, 'faqs'])->name('faqs');
 
@@ -35,15 +47,30 @@ Route::middleware('maintenance')->group(function () {
         Route::get('library/{slug}', [C\CatalogController::class, 'article'])->name('library.show');
         Route::get('yatra', [C\CatalogController::class, 'yatra'])->name('yatra.index');
         Route::get('yatra/{slug}', [C\CatalogController::class, 'yatraShow'])->name('yatra.show');
-
-        Route::get('ardh-kumbh-2028', [C\CatalogController::class, 'kumbh'])->name('kumbh.index');
-        Route::get('ardh-kumbh-2028/updates', [C\CatalogController::class, 'kumbhUpdates'])->name('kumbh.updates');
-        Route::get('ardh-kumbh-2028/register', [C\EnquiryController::class, 'kumbhForm'])->name('kumbh.register');
-        Route::get('ardh-kumbh-2028/seva/{slug}', [C\CatalogController::class, 'service'])->defaults('type', 'kumbh')->name('kumbh.seva.show');
+        Route::get('ardh-kumbh-2027', [C\CatalogController::class, 'kumbh'])->name('kumbh.index');
+        Route::get('ardh-kumbh-2027/updates', [C\CatalogController::class, 'kumbhUpdates'])->name('kumbh.updates');
+        Route::get('ardh-kumbh-2027/register', [C\EnquiryController::class, 'kumbhForm'])->name('kumbh.register');
+        Route::get('ardh-kumbh-2027/seva/{slug}', [C\CatalogController::class, 'service'])->defaults('type', 'kumbh')->name('kumbh.seva.show');
 
         foreach (['contact' => 'contact', 'volunteer' => 'volunteer', 'priest' => 'priest-registration', 'donor' => 'become-a-donor', 'callback' => 'request-callback', 'yatra' => 'yatra-enquiry'] as $type => $path) {
             Route::get($path, [C\EnquiryController::class, 'form'])->defaults('type', $type)->name('enquiry.'.$type);
         }
+    });
+
+    Route::get('reels', fn () => redirect()->route('videos', [], 301));
+
+    // Old 2028 links keep working.
+    Route::get('ardh-kumbh-2028/{path?}', fn (Request $request, ?string $path = null) => redirect()->to(
+        url(rtrim('ardh-kumbh-2027/'.$path, '/')).($request->getQueryString() ? '?'.$request->getQueryString() : ''), 301,
+    ))->where('path', '.*');
+
+    Route::get('ardh-kumbh-2027/track', [C\EnquiryController::class, 'kumbhTrackForm'])->name('kumbh.track');
+    Route::post('ardh-kumbh-2027/track', [C\EnquiryController::class, 'kumbhTrack'])->middleware('throttle:8,1');
+
+    // ----- Devotee reels (signed in) -----
+    Route::middleware('auth')->group(function () {
+        Route::get('videos/upload', [C\ReelController::class, 'create'])->name('reels.create');
+        Route::post('videos/upload', [C\ReelController::class, 'store'])->middleware('throttle:6,10')->name('reels.store');
     });
 
     // ----- Form submissions -----
@@ -51,7 +78,7 @@ Route::middleware('maintenance')->group(function () {
         foreach (['contact' => 'contact', 'volunteer' => 'volunteer', 'priest' => 'priest-registration', 'donor' => 'become-a-donor', 'callback' => 'request-callback', 'yatra' => 'yatra-enquiry'] as $type => $path) {
             Route::post($path, [C\EnquiryController::class, 'submit'])->defaults('type', $type);
         }
-        Route::post('ardh-kumbh-2028/register', [C\EnquiryController::class, 'kumbhRegister']);
+        Route::post('ardh-kumbh-2027/register', [C\EnquiryController::class, 'kumbhRegister']);
         Route::post('newsletter', [C\EnquiryController::class, 'subscribe'])->name('newsletter');
         Route::post('book/{service}', [C\BookingController::class, 'store'])->name('book');
         Route::post('donate', [C\BookingController::class, 'donate'])->name('donate.store');
@@ -99,7 +126,7 @@ Route::middleware('guest')->group(function () {
 Route::post('logout', [C\AuthController::class, 'logout'])->middleware('auth')->name('logout');
 
 // ----- Devotee account -----
-Route::middleware('auth')->prefix('account')->group(function () {
+Route::middleware(['auth', 'throttle:60,1'])->prefix('account')->group(function () {
     Route::get('booking/{reference}', [C\AccountController::class, 'booking'])->name('account.booking');
     Route::post('profile', [C\AccountController::class, 'profile'])->name('account.profile');
     Route::post('password', [C\AccountController::class, 'password'])->name('account.password');
@@ -152,6 +179,8 @@ Route::middleware('admin')->prefix('admin')->name('admin.')->group(function () {
     });
     Route::get('roles', [A\UserController::class, 'roles'])->name('roles');
     Route::post('roles', [A\UserController::class, 'saveRoles'])->name('roles.save');
+
+    Route::get('community-posts/{post}/media', [A\CommunityPostController::class, 'media'])->middleware('can:community-posts.view')->name('community-posts.media');
 
     Route::controller(A\ResourceController::class)->prefix('m/{resource}')->name('resource.')->group(function () {
         Route::get('/', 'index')->name('index');

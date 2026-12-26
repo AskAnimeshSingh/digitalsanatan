@@ -11,7 +11,7 @@ use Illuminate\Http\Request;
 
 class Campaigns extends Resource
 {
-    public const CATEGORIES = ['general' => 'General Donation', 'temple' => 'Temple Development', 'annadan' => 'Annadan Seva', 'gau' => 'Gau Seva', 'events' => 'Religious Events', 'needy' => 'Poor and Needy Assistance', 'education' => 'Education Support', 'medical' => 'Medical Assistance', 'kumbh' => 'Ardh Kumbh 2028', 'special' => 'Special Religious Projects'];
+    public const CATEGORIES = ['general' => 'General Donation', 'temple' => 'Temple Development', 'annadan' => 'Annadan Seva', 'gau' => 'Gau Seva', 'events' => 'Religious Events', 'needy' => 'Poor and Needy Assistance', 'education' => 'Education Support', 'medical' => 'Medical Assistance', 'kumbh' => 'Ardh Kumbh 2027', 'special' => 'Special Religious Projects'];
 
     public string $model = Models\DonationCampaign::class;
 

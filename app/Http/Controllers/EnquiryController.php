@@ -9,6 +9,7 @@ use App\Services\Notifier;
 use App\Services\PaymentService;
 use App\Support\Reference;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class EnquiryController extends Controller
 {
@@ -67,7 +68,10 @@ class EnquiryController extends Controller
             'city' => 'required|string|max:100', 'state' => 'required|string|max:100', 'country' => 'required|string|max:100',
             'visitors' => 'required|integer|min:1|max:500', 'visit_date' => 'nullable|date_format:Y-m-d|after_or_equal:today',
             'special_assistance' => 'nullable|string|max:500', 'notes' => 'nullable|string|max:2000',
+            'arrival_mode' => ['nullable', Rule::in(array_keys(KumbhRegistration::ARRIVAL_MODES))], 'arrival_point' => 'nullable|string|max:150',
+            'senior_citizens' => 'nullable|integer|min:0|lte:visitors', 'language' => ['nullable', Rule::in(KumbhRegistration::LANGUAGES)],
         ]);
+        $data['senior_citizens'] ??= 0;
         // The charge always comes from admin settings, never from the browser.
         $amount = $request->boolean('needs_protocol') ? self::protocolFee() * (int) $data['visitors'] : 0;
         $registration = KumbhRegistration::create([
@@ -76,6 +80,7 @@ class EnquiryController extends Controller
             'needs_accommodation' => $request->boolean('needs_accommodation'),
             'needs_travel' => $request->boolean('needs_travel'),
             'needs_protocol' => $request->boolean('needs_protocol'),
+            'needs_wheelchair' => $request->boolean('needs_wheelchair'),
             'reference' => Reference::make('AKR'),
             'user_id' => $request->user()?->id,
         ]);
@@ -88,7 +93,24 @@ class EnquiryController extends Controller
             return redirect()->route('payment.checkout', $payment);
         }
 
-        return back()->with('status', 'Registration successful. Your Registration ID is '.$registration->reference);
+        return back()->with('status', 'Registration successful. Your Registration ID is '.$registration->reference.'. Keep it to track your request.');
+    }
+
+    public function kumbhTrackForm()
+    {
+        return view('site.kumbh.track', ['registration' => null]);
+    }
+
+    /** Both the ID and the mobile number must match, so an ID alone reveals nothing. */
+    public function kumbhTrack(Request $request)
+    {
+        $data = $request->validate(['reference' => 'required|string|max:30', 'mobile' => BookingController::MOBILE]);
+        $registration = KumbhRegistration::with('payments')->where('reference', strtoupper(trim($data['reference'])))->where('mobile', $data['mobile'])->first();
+        if (! $registration) {
+            return back()->withInput()->withErrors(['reference' => 'No request matches that Registration ID and mobile number.']);
+        }
+
+        return view('site.kumbh.track', ['registration' => $registration]);
     }
 
     /** Per person protocol charge; zero when charging is switched off. */

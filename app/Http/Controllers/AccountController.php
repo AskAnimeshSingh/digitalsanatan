@@ -69,6 +69,9 @@ class AccountController extends Controller
         if ($user->email !== ($data['email'] ?? null)) {
             $user->forceFill(['email_verified_at' => null]);
         }
+        if ($user->mobile !== ($data['mobile'] ?? null)) {
+            $user->forceFill(['mobile_verified_at' => null]);
+        }
         $user->update($data);
 
         return back()->with('status', 'Profile updated.');
