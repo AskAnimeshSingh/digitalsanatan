@@ -106,6 +106,15 @@
     <aside class="absolute inset-y-0 left-0 w-72 max-w-[85%] overflow-y-auto bg-ivory p-4">
         <div class="flex items-center justify-between mb-3"><strong class="font-display text-maroon text-lg">Menu</strong><button @click="menu = false" aria-label="Close menu" class="p-2"><x-lucide-x class="size-5"/></button></div>
         <form action="{{ route('search') }}" class="mb-3"><input class="input" type="search" name="q" placeholder="Search temples, events..."></form>
+        <div x-cloak x-show="$store.me.user" class="mb-3 rounded-xl border border-gold/30 bg-white p-2 text-sm font-semibold">
+            <p class="truncate px-2 py-1 text-maroon" translate="no" x-text="$store.me.user?.name"></p>
+            <a x-show="$store.me.user?.staff" href="{{ url('admin') }}" class="block rounded-lg px-2 py-2 hover:bg-cream">Admin panel</a>
+            @foreach(\App\Http\Controllers\AccountController::TABS as $key => $label)
+                <a href="{{ route('account', $key === 'overview' ? null : $key) }}" class="block rounded-lg px-2 py-2 hover:bg-cream">{{ $label }}</a>
+            @endforeach
+            <a href="{{ route('reels.create') }}" class="block rounded-lg px-2 py-2 hover:bg-cream">Upload Video / Blog</a>
+            <form method="post" action="{{ route('logout') }}">@csrf<button class="w-full rounded-lg px-2 py-2 text-left text-red-700 hover:bg-cream">Logout</button></form>
+        </div>
         @foreach($header as $item)
             <a href="{{ \Illuminate\Support\Str::startsWith($item->url, '/') ? url($item->url) : $item->url }}" @class(['block rounded-lg px-3 py-2.5 font-semibold hover:bg-cream', 'bg-primary text-white hover:bg-primary' => $item->highlight])>{{ $item->label }}</a>
             @foreach($item->children as $child)<a class="block px-6 py-2 text-sm" href="{{ \Illuminate\Support\Str::startsWith($child->url, '/') ? url($child->url) : $child->url }}">{{ $child->label }}</a>@endforeach

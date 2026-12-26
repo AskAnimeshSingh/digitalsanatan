@@ -21,6 +21,10 @@ Alpine.store('me', {
             if (!res.ok) return;
             const data = await res.json();
             Object.assign(this, { user: data.user, items: data.items, personal: data.unreadPersonal });
+            // A new personal notification since the last page rings the bell.
+            const before = Number(localStorage.getItem('smf_unread') || 0);
+            localStorage.setItem('smf_unread', data.unreadPersonal);
+            if (data.unreadPersonal > before) window.announceWithBell?.();
         } catch { /* the bell is optional */ }
     },
     mark(ids) {
@@ -43,20 +47,42 @@ window.Alpine = Alpine;
 Alpine.start();
 Alpine.store('me').load();
 
-// Temple bell: loaded on first tap, so it costs nothing at page load. Never autoplays.
+// Temple bell: rings when the site is opened or reloaded, on success messages and on a tap.
 const ghanti = document.querySelector('[data-ghanti]');
 let bell;
 window.ringBell = () => {
-    if (!ghanti) return;
+    if (!ghanti) return Promise.resolve();
     bell ??= new Audio(ghanti.dataset.src);
     bell.currentTime = 0;
-    bell.play().catch(() => {});
-    ghanti.querySelector('svg').animate(
-        [0, 22, -18, 14, -10, 6, 0].map((angle) => ({ transform: `rotate(${angle}deg)` })),
-        { duration: 1600, easing: 'ease-in-out' },
-    );
+    return bell.play().then(() => {
+        sessionStorage.setItem('smf_rang', '1');
+        ghanti.querySelector('svg').animate(
+            [0, 22, -18, 14, -10, 6, 0].map((angle) => ({ transform: `rotate(${angle}deg)` })),
+            { duration: 1600, easing: 'ease-in-out' },
+        );
+    });
 };
-ghanti?.addEventListener('click', window.ringBell);
+ghanti?.addEventListener('click', () => window.ringBell().catch(() => {}));
+
+// Browsers may block sound until the visitor touches the page; if so, ring on that first touch.
+let waiting = false;
+window.announceWithBell = () => window.ringBell().catch(() => {
+    if (waiting) return;
+    waiting = true;
+    const retry = () => {
+        document.removeEventListener('click', retry, true);
+        document.removeEventListener('keydown', retry, true);
+        waiting = false;
+        window.ringBell().catch(() => {});
+    };
+    document.addEventListener('click', retry, true);
+    document.addEventListener('keydown', retry, true);
+});
+
+const reloaded = performance.getEntriesByType('navigation')[0]?.type === 'reload';
+if (reloaded || !sessionStorage.getItem('smf_rang') || document.querySelector('[data-ring]')) {
+    window.announceWithBell();
+}
 
 // Prevent double submission of bookings and donations.
 document.addEventListener('submit', (e) => {

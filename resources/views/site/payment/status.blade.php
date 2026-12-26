@@ -8,7 +8,7 @@
 @endphp
 <x-layout :title="$view[2]" :noindex="true">
     <div class="container-x section max-w-lg">
-        <div class="card p-6 text-center">
+        <div class="card p-6 text-center" @if($payment->status === 'paid') data-ring @endif>
             <x-dynamic-component :component="'lucide-'.$view[0]" class="mx-auto size-14 {{ $view[1] }}"/>
             <h1 class="mt-2 text-2xl text-maroon">{{ $view[2] }}</h1>
             <p class="mt-1 text-sm text-stone-600">{{ $view[3] }}</p>
