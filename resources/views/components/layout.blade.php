@@ -182,17 +182,6 @@
     </button>
 @endif
 
-@if(setting('sound.enabled') === '1')
-    {{-- Shown only when the browser blocks sound on arrival: one tap is what it needs to allow the bell. --}}
-    <button type="button" data-welcome hidden class="fixed inset-0 z-[60] w-full cursor-pointer bg-maroon/95 px-6 text-center text-white">
-        <span class="mx-auto flex max-w-sm flex-col items-center gap-4">
-            <img src="{{ brand_logo() }}" alt="" width="112" height="112" class="size-28">
-            <span class="font-display text-3xl text-gold">{{ site_name() }}</span>
-            <span class="rounded-full bg-primary px-6 py-3 font-semibold">Tap to ring the bell and enter</span>
-        </span>
-    </button>
-@endif
-
 @if(setting('analytics.ga_id'))
     <div x-data="{ choice: localStorage.getItem('smf_consent') }" x-init="if (choice === 'yes') window.loadAnalytics()">
         <div x-cloak x-show="!choice" class="fixed inset-x-3 bottom-20 z-30 card p-4 text-sm lg:left-auto lg:bottom-4 lg:w-96">

@@ -21,7 +21,7 @@ class SettingsSchema
             ]],
             'appearance' => ['label' => 'Appearance', 'fields' => [
                 'theme.primary' => ['Primary (Bhagwa)', 'color'], 'theme.maroon' => ['Maroon', 'color'], 'theme.gold' => ['Gold', 'color'], 'theme.ivory' => ['Background', 'color'],
-                'sound.enabled' => ['Temple bell sound on the website', 'checkbox', 'Rings when the site is opened or reloaded, after a successful booking, payment or form, for new notifications, and on a tap'],
+                'sound.enabled' => ['Temple bell sound on the website', 'checkbox', 'Rings when the site is first opened, after a successful booking, payment or form, for new notifications, and on a tap'],
                 'sound.bell' => ['Bell sound file', 'audio', 'MP3, WAV or OGG up to 2 MB. Leave empty to use the built-in bell.'],
             ]],
             'payments' => ['label' => 'Razorpay', 'fields' => [

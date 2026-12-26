@@ -78,17 +78,8 @@ window.announceWithBell = () => window.ringBell().catch(() => {
     TAPS.forEach((type) => document.addEventListener(type, retry, true));
 });
 
-const arrived = performance.getEntriesByType('navigation')[0]?.type === 'reload' || !sessionStorage.getItem('smf_arrived');
-sessionStorage.setItem('smf_arrived', '1');
-const welcome = document.querySelector('[data-welcome]');
-welcome?.addEventListener('click', () => {
-    welcome.hidden = true;
-    window.ringBell().catch(() => {});
-});
-if (arrived && welcome) {
-    // Arriving on the site: ring at once, or ask for the one tap the browser requires.
-    window.ringBell().catch(() => { welcome.hidden = false; });
-} else if (!sessionStorage.getItem('smf_rang') || document.querySelector('[data-ring]')) {
+// Once per visit, when the site is first opened; also after a successful booking, payment or form.
+if (!sessionStorage.getItem('smf_rang') || document.querySelector('[data-ring]')) {
     window.announceWithBell();
 }
 
